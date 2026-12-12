@@ -1241,14 +1241,19 @@ namespace NaiwaDesktop
             base.OnClosing(e);
             if (e.Cancel) return;
             disposing = true;
+            if (source != null)
+            {
+                Persist();
+                lastSave.GetAwaiter().GetResult();
+            }
+            DesktopInstance.GuardShutdown();
+            dragWatch.Stop();
             DismissMenu();
             menuWatch.Stop();
             if (source != null)
             {
                 ConfigureInput();
                 source.RemoveHook(ReceiveNative);
-                Persist();
-                lastSave.GetAwaiter().GetResult();
             }
         }
 

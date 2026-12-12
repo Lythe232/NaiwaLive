@@ -9,15 +9,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lythe232/NaiwaLive/releases/download/v0.1.6/NaiwaLive-v0.1.6-win-x64.zip"><strong>下载 Windows 版（v0.1.6 · x64 · ZIP）</strong></a>　·　<a href="https://github.com/Lythe232/NaiwaLive/releases/latest">查看最新版本</a>
+  <a href="https://github.com/Lythe232/NaiwaLive/releases/latest"><strong>下载最新版（Windows x64）</strong></a>　·　<a href="https://github.com/Lythe232/NaiwaLive/releases">查看历史版本</a>
 </p>
 
 ## 开始使用
 
 支持 **Windows 10 / 11（64 位）**，需要 .NET Framework 4.8 或更高版本。
 
-1. 点击上方的 **下载 Windows 版**，将压缩包完整解压到你想存放奶娃的文件夹。
-2. 双击 **`NaiwaPet.exe`** 即可启动，无需安装。
+1. 点击上方的 **下载最新版**，在 **Assets** 中下载文件名以 `-win-x64.zip` 结尾的压缩包。
+2. 完整解压到你想存放奶娃的文件夹，双击 **`NaiwaPet.exe`** 即可启动，无需安装。
 
 想从桌面快速启动？右键点击 `NaiwaPet.exe`，选择「发送到 → 桌面快捷方式」。在 Windows 11 上，先点「显示更多选项」。
 

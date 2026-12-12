@@ -17,7 +17,7 @@ namespace NaiwaDesktop
     internal static class DesktopApp
     {
         internal const string ProductName = "奶娃桌宠";
-        internal const string ProductVersion = "0.1.6";
+        internal const string ProductVersion = "0.1.7";
 
         [STAThread]
         private static int Main(string[] args)
@@ -68,45 +68,33 @@ namespace NaiwaDesktop
 
             string channel = @"Local\NaiwaKeyboardDesk." + id;
             using (var request = new EventWaitHandle(false, EventResetMode.AutoReset, channel + ".reveal"))
+            using (var closing = new EventWaitHandle(false, EventResetMode.ManualReset, channel + ".closing"))
             using (var gate = new Mutex(false, channel + ".owner"))
             {
-                try
-                {
-                    if (!gate.WaitOne(0))
-                    {
-                        request.Set();
-                        // A window that was already closing cannot service the reveal request.
-                        if (!gate.WaitOne(250)) return 0;
-                    }
-                }
-                catch (AbandonedMutexException) { /* This thread now owns the mutex. */ }
-
+                if (!DesktopInstance.Acquire(gate, request, closing)) return 0;
                 RegisteredWaitHandle signal = null;
-                bool released = false;
-                Action release = delegate
-                {
-                    if (released) return;
-                    if (signal != null) signal.Unregister(null);
-                    gate.ReleaseMutex();
-                    released = true;
-                };
                 try
                 {
+                    closing.Reset();
+                    request.Reset();
                     var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
                     var window = new PetWindow(profile, diagnostics);
                     app.MainWindow = window;
-                    // Stop owning the profile as soon as the window closes, even if
-                    // audio or dispatcher shutdown takes longer than expected.
-                    window.Closed += delegate { release(); };
+                    window.Closing += delegate { closing.Set(); };
                     signal = ThreadPool.RegisterWaitForSingleObject(request, delegate
                     {
-                        app.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(window.Reveal));
+                        if (!app.Dispatcher.HasShutdownStarted)
+                            app.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(window.Reveal));
                     }, null, Timeout.Infinite, false);
                     window.Reveal();
                     if (probe != null) window.QueueCheck(Path.GetFullPath(probe));
                     return app.Run();
                 }
-                finally { release(); }
+                finally
+                {
+                    if (signal != null) signal.Unregister(null);
+                    gate.ReleaseMutex();
+                }
             }
         }
 
