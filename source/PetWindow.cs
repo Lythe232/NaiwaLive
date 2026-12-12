@@ -44,7 +44,7 @@ namespace NaiwaDesktop
         private D.Point? downAt;
         private Func<bool> primaryHeld = () => KeyboardInput.IsDown(Tray.SystemInformation.MouseButtonsSwapped ? 0x02 : 0x01);
         private readonly DispatcherTimer dragWatch = new DispatcherTimer(DispatcherPriority.Input)
-            { Interval = TimeSpan.FromMilliseconds(32) };
+            { Interval = TimeSpan.FromMilliseconds(16) };
         private double lastDragSample;
         private D.Point dragFrom;
         private D.Size dragThreshold, placedSize;
@@ -101,8 +101,8 @@ namespace NaiwaDesktop
             };
             dragWatch.Tick += delegate
             {
-                // A covered window may stop receiving composition ticks.
-                if (downAt.HasValue && clock.Elapsed.TotalSeconds - lastDragSample >= .025)
+                // Recover a missed release even if capture and composition are both lost.
+                if (downAt.HasValue && clock.Elapsed.TotalSeconds - lastDragSample >= .012)
                     SampleDrag(samplePointer());
             };
             SetupMenus();
@@ -967,7 +967,7 @@ namespace NaiwaDesktop
             lastFrame = now;
             if (IsVisible && !paused)
             {
-                // Sample the latest position once per presented frame, coalescing high-rate mouse input.
+                // Also catch up before drawing if a move was coalesced or capture was lost.
                 D.Point cursor = samplePointer();
                 if (downAt.HasValue) SampleDrag(cursor);
                 if (keyboardOn)
@@ -1000,11 +1000,13 @@ namespace NaiwaDesktop
             // Capture improves event delivery but is optional. Only a press on
             // our HWND starts a drag. Crossing another app must not cancel it.
             SetCapture(source.Handle);
+            // Activation or a busy paint can delay delivery of the press. Keep
+            // its original anchor but catch up without waiting for another move.
+            if (downAt.HasValue && primaryHeld()) ContinueDrag(samplePointer());
         }
 
         private void SampleDrag(D.Point pointer)
         {
-            lastDragSample = clock.Elapsed.TotalSeconds;
             if (primaryHeld()) ContinueDrag(pointer);
             else EndPointer(pointer);
         }
@@ -1028,17 +1030,23 @@ namespace NaiwaDesktop
 
         private void ContinueDrag(D.Point pointer)
         {
+            lastDragSample = clock.Elapsed.TotalSeconds;
             D.Point start = downAt.Value;
             int dx = pointer.X - start.X, dy = pointer.Y - start.Y;
-            D.Size threshold = dragThreshold;
-            if (!wasDragged && (Math.Abs(dx) >= threshold.Width / 2 || Math.Abs(dy) >= threshold.Height / 2))
+            bool starting = !wasDragged;
+            if (starting)
             {
+                if (Math.Abs(dx) < Math.Max(1, dragThreshold.Width / 2) &&
+                    Math.Abs(dy) < Math.Max(1, dragThreshold.Height / 2)) return;
                 wasDragged = true;
-                animation.MovePointer(0, 0, clock.Elapsed.TotalSeconds);
+            }
+            Place(new D.Point(dragFrom.X + dx, dragFrom.Y + dy), false);
+            if (starting)
+            {
+                animation.MovePointer(0, 0, lastDragSample);
                 animation.CancelLaugh();
                 laughSound.Stop();
             }
-            if (wasDragged) Place(new D.Point(dragFrom.X + dx, dragFrom.Y + dy), false);
         }
 
         private void FinishDrag(bool released)
@@ -1093,6 +1101,14 @@ namespace NaiwaDesktop
                 handled = true;
                 return IntPtr.Zero;
             }
+            if (message == 0x0200 && downAt.HasValue && (wParam.ToInt64() & 1) != 0) // WM_MOUSEMOVE + MK_LBUTTON
+            {
+                // Read screen coordinates, not client coordinates relative to
+                // the moving window. Place skips duplicate native moves.
+                ContinueDrag(samplePointer());
+                handled = true;
+                return IntPtr.Zero;
+            }
             if (message == 0x0202 && downAt.HasValue) // WM_LBUTTONUP
             {
                 EndPointer(MessagePoint());
@@ -1103,6 +1119,11 @@ namespace NaiwaDesktop
             if (message == KeyboardInput.Message && (rawKeyboardOn || rawMouseOn))
             {
                 InputChange input = KeyboardInput.Read(lParam);
+                // Raw moves can arrive before WM_MOUSEMOVE, or be the only
+                // ones delivered outside the window. Bound work on high-Hz mice.
+                if (downAt.HasValue && input.MouseMotion &&
+                    (!wasDragged || clock.Elapsed.TotalSeconds - lastDragSample >= .004) && primaryHeld())
+                    ContinueDrag(samplePointer());
                 // Release outside the window can reach raw input first when
                 // another window took capture. Use the event's screen point.
                 if (downAt.HasValue && (input.Mouse & (Tray.SystemInformation.MouseButtonsSwapped ?

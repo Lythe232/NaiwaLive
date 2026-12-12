@@ -17,7 +17,7 @@ namespace NaiwaDesktop
     internal static class DesktopApp
     {
         internal const string ProductName = "奶娃桌宠";
-        internal const string ProductVersion = "0.1.7";
+        internal const string ProductVersion = "0.1.8";
 
         [STAThread]
         private static int Main(string[] args)

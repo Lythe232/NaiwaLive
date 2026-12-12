@@ -18,6 +18,7 @@ namespace NaiwaDesktop
     {
         internal int Key;
         internal MouseTransitions Mouse;
+        internal bool MouseMotion;
         internal short WheelDelta;
     }
 
@@ -101,6 +102,7 @@ namespace NaiwaDesktop
             // RAWMOUSE's button union is DWORD aligned, after usFlags and two padding bytes.
             if (kind == 0 && bytes >= HeaderSize + 8)
                 return new InputChange { Mouse = (MouseTransitions)(*(ushort*)(payload + 4) & 0x043f),
+                    MouseMotion = bytes >= HeaderSize + 20 && (*(int*)(payload + 12) != 0 || *(int*)(payload + 16) != 0),
                     WheelDelta = *(short*)(payload + 6) };
             return new InputChange();
         }

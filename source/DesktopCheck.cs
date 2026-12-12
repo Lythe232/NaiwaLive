@@ -59,6 +59,7 @@ namespace NaiwaDesktop
                     source.Handle, WindowAtPoint(face), WindowAtPoint(transparent), GetForegroundWindow(), IsActive));
 
             CheckDragRecovery(face, output);
+            CheckDirectDrag(output);
             bool pin = Topmost;
             TogglePin();
             Require(Topmost != pin && ((ReadStyles(source.Handle, -20) & 8) != 0) == Topmost, "topmost toggle");
@@ -521,6 +522,57 @@ namespace NaiwaDesktop
 
         [DllImport("user32.dll", EntryPoint = "SendMessageW")]
         private static extern IntPtr SendPetMessage(IntPtr target, int message, IntPtr wParam, IntPtr lParam);
+
+        // Synchronous messages deliberately leave no opportunity for a render or timer tick.
+        private void CheckDirectDrag(string output)
+        {
+            var readCursor = samplePointer;
+            var readButton = primaryHeld;
+            var origin = desktopOrigin;
+            var press = new D.Point(origin.X + 90, origin.Y + 100);
+            var pointer = press;
+            var pet = source.Handle;
+            try
+            {
+                samplePointer = () => pointer;
+                primaryHeld = () => true;
+                BeginPointer(press);
+                int threshold = Math.Max(1, dragThreshold.Width / 2);
+                pointer.X -= threshold - 1;
+                SendPetMessage(pet, 0x0200, new IntPtr(1), IntPtr.Zero);
+                Require(!wasDragged && desktopOrigin == origin, "click jitter stays below drag threshold");
+                pointer.X--;
+                SendPetMessage(pet, 0x0200, new IntPtr(1), IntPtr.Zero);
+                Require(wasDragged && desktopOrigin.X == origin.X - threshold,
+                    "first drag move updates position before the next animation frame");
+                var watch = Stopwatch.StartNew();
+                for (int i = 1; i <= 48; i++)
+                {
+                    pointer = new D.Point(press.X - 2 * i, press.Y - i);
+                    SendPetMessage(pet, 0x0200, new IntPtr(1), IntPtr.Zero);
+                    var corner = PointToScreen(new Point(0, 0));
+                    Require(Math.Abs(corner.X - (origin.X - 2 * i)) < 1 &&
+                        Math.Abs(corner.Y - (origin.Y - i)) < 1, "window stays anchored between frames");
+                }
+                watch.Stop();
+                EndPointer(pointer);
+                Require(!downAt.HasValue && !animation.IsTapping(clock.Elapsed.TotalSeconds),
+                    "a quick drag never becomes a tap");
+                Place(origin, true);
+                BeginPointer(press);
+                Require(wasDragged && desktopOrigin.X == origin.X - 96, "press catches up with cursor movement");
+                FinishDrag(false);
+                File.AppendAllText(output, string.Format("48 synchronous drag moves in {0:F2} ms, anchor OK\n",
+                    watch.Elapsed.TotalMilliseconds));
+            }
+            finally
+            {
+                samplePointer = readCursor;
+                primaryHeld = readButton;
+                FinishDrag(false);
+                Place(origin, true);
+            }
+        }
 
         // Exercise the actual composition callback and HWND, without moving the system cursor.
         private void CheckDragCadence(string output)
