@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 112">
+  <defs>
+    <radialGradient id="velvet" cx="0.30" cy="0.24" r="0.87">
+      <stop offset="0" stop-color="#fa4437"/>
+      <stop offset="0.36" stop-color="#ef2920"/>
+      <stop offset="0.65" stop-color="#d91513"/>
+      <stop offset="0.87" stop-color="#a50d16"/>
+      <stop offset="1" stop-color="#790f16"/>
+    </radialGradient>
+    <linearGradient id="fold" x1="0.77" y1="0.20" x2="0.21" y2="0.92">
+      <stop offset="0" stop-color="#840911" stop-opacity="0"/>
+      <stop offset="0.28" stop-color="#840911" stop-opacity="0.27"/>
+      <stop offset="0.60" stop-color="#7f0c11" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#7b0f15" stop-opacity="0.1"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.30" cy="0.25" r="0.71">
+      <stop offset="0" stop-color="#ff7a64" stop-opacity="0.39"/>
+      <stop offset="0.55" stop-color="#ff6452" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ff6452" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fleece" x1="0.18" y1="0.03" x2="0.69" y2="1">
+      <stop offset="0" stop-color="#fbfbfa"/>
+      <stop offset="0.32" stop-color="#ffffff"/>
+      <stop offset="0.59" stop-color="#f1f1f2"/>
+      <stop offset="0.83" stop-color="#dcdde0"/>
+      <stop offset="1" stop-color="#bcbfc6"/>
+    </linearGradient>
+    <radialGradient id="pompom" cx="0.32" cy="0.23" r="0.79">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.41" stop-color="#f9f9f8"/>
+      <stop offset="0.72" stop-color="#e1e2e5"/>
+      <stop offset="1" stop-color="#bfc2c9"/>
+    </radialGradient>
+    <radialGradient id="contact" cx="0.5" cy="0.32" r="0.63">
+      <stop offset="0" stop-color="#4d271f" stop-opacity="0.53"/>
+      <stop offset="0.64" stop-color="#4d271f" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#4d271f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="knit" x1="0.24" y1="0.03" x2="0.67" y2="1">
+      <stop offset="0" stop-color="#971014"/>
+      <stop offset="0.23" stop-color="#cf1a17"/>
+      <stop offset="0.48" stop-color="#ef3023"/>
+      <stop offset="0.72" stop-color="#d51b18"/>
+      <stop offset="1" stop-color="#8e0d17"/>
+    </linearGradient>
+    <linearGradient id="knit-tail" x1="0.16" y1="0.16" x2="0.91" y2="0.72">
+      <stop offset="0" stop-color="#b71816"/>
+      <stop offset="0.23" stop-color="#e62a21"/>
+      <stop offset="0.59" stop-color="#c01817"/>
+      <stop offset="1" stop-color="#851016"/>
+    </linearGradient>
+    <linearGradient id="cuff" x1="0.25" y1="0" x2="0.68" y2="1">
+      <stop offset="0" stop-color="#cfced1"/>
+      <stop offset="0.34" stop-color="#fbfbf9"/>
+      <stop offset="0.65" stop-color="#f7f7f8"/>
+      <stop offset="1" stop-color="#d1d2d7"/>
+    </linearGradient>
+  </defs>
+  <g id="face-cap">
+    <!-- The crown droops over its own right fold. Light spreads across the left face of the velvet. -->
+    <path fill="url(#velvet)" d="M24 83 C30 66 38 44 52 29 C66 12 88 5 110 10 C131 13 144 25 150 39 C155 49 156 61 167 66 C166 73 160 79 152 80 C145 79 139 75 135 73 C136 77 139 80 140 81 C116 90 54 92 24 83Z"/>
+    <path fill="url(#fold)" opacity="0.74" d="M116 25 C138 27 144 41 150 52 C156 62 160 64 166 66 C166 73 160 78 152 79 C145 77 138 73 133 67 C126 59 122 50 113 45 C121 54 125 64 128 70 C130 73 132 76 136 79 C125 81 111 82 100 82 C110 66 111 54 106 43 C102 33 105 26 116 25Z"/>
+    <path fill="url(#sheen)" d="M29 76 C41 49 51 25 77 15 C99 5 117 13 128 20 C116 19 108 25 97 32 C82 42 77 51 67 61 C56 71 43 76 29 76Z"/>
+    <path fill="url(#fold)" opacity="0.72" d="M30 76 C49 69 77 68 102 71 C118 72 129 74 140 81 C112 89 54 91 25 84Z"/>
+
+    <!-- Loose fleeces soften the edge while leaving a clear silhouette at desktop size. -->
+    <path fill="url(#fleece)" d="M19 84 Q18 78 25 77 Q28 73 34 74 Q39 70 45 71 Q50 67 56 69 Q62 66 69 68 Q76 65 82 67 Q90 65 94 68 Q101 66 108 69 Q114 67 121 71 Q127 69 132 74 Q137 73 140 78 Q146 80 145 90 Q147 100 141 104 Q138 110 132 108 Q127 108 124 104 Q118 105 115 101 Q109 102 104 98 Q98 99 93 96 Q87 98 81 95 Q74 97 69 96 Q64 99 58 98 Q53 102 47 101 Q42 105 37 104 Q32 109 26 107 Q18 105 18 97 Q15 91 19 84Z"/>
+    <path fill="url(#pompom)" d="M153 66 Q154 62 158 62 Q161 58.5 165 60 Q170 57.8 174 61 Q178 61 180 64 Q184 66 184 70 Q187 73 185 77 Q185 81 181 84 Q180 88 175 88 Q172 91 167 89.5 Q163 91 159 88 Q155 88 153 84 Q150 82 150 78 Q148 73 151 70Z"/>
+    <g opacity="0.28">
+      <ellipse fill="#ffffff" cx="23" cy="84" rx="3.8" ry="4.8"/><ellipse fill="#ffffff" cx="28" cy="79" rx="3.5" ry="3.2"/>
+      <ellipse fill="#ffffff" cx="34" cy="85" rx="4.2" ry="3.2"/><ellipse fill="#ffffff" cx="39" cy="78" rx="4.5" ry="2.7"/>
+      <ellipse fill="#ffffff" cx="48" cy="82" rx="5.2" ry="3.7"/><ellipse fill="#ffffff" cx="52" cy="77" rx="3.3" ry="2.7"/>
+      <ellipse fill="#ffffff" cx="59" cy="80" rx="4.1" ry="3.7"/><ellipse fill="#ffffff" cx="68" cy="76.5" rx="4.5" ry="2.8"/>
+      <ellipse fill="#ffffff" cx="77" cy="80" rx="5.3" ry="3.2"/><ellipse fill="#ffffff" cx="84" cy="76.5" rx="3.5" ry="2.6"/>
+      <ellipse fill="#ffffff" cx="92" cy="81" rx="4.9" ry="3.2"/><ellipse fill="#ffffff" cx="104" cy="79.5" rx="5.1" ry="3.2"/>
+      <ellipse fill="#ffffff" cx="117" cy="81.5" rx="4.8" ry="2.6"/><ellipse fill="#ffffff" cx="127" cy="83" rx="3.6" ry="2.8"/>
+      <ellipse fill="#ffffff" cx="156.5" cy="71" rx="3" ry="3.2"/><ellipse fill="#ffffff" cx="161.8" cy="65.6" rx="3.1" ry="2.8"/>
+      <ellipse fill="#ffffff" cx="168" cy="68.5" rx="3.7" ry="3.1"/><ellipse fill="#ffffff" cx="174" cy="66.5" rx="2.6" ry="2.2"/>
+    </g>
+    <g opacity="0.09">
+      <ellipse fill="#9da4af" cx="25" cy="94" rx="3.5" ry="2.5"/><ellipse fill="#9da4af" cx="36" cy="97" rx="4.3" ry="2.5"/>
+      <ellipse fill="#9da4af" cx="49" cy="92" rx="3.4" ry="2.4"/><ellipse fill="#9da4af" cx="62" cy="93" rx="4.5" ry="2.3"/>
+      <ellipse fill="#9da4af" cx="74" cy="91" rx="3.6" ry="2.5"/><ellipse fill="#9da4af" cx="86" cy="92" rx="4.9" ry="2.3"/>
+      <ellipse fill="#9da4af" cx="102" cy="92" rx="4.7" ry="2.6"/><ellipse fill="#9da4af" cx="114" cy="95" rx="3.4" ry="2.1"/>
+      <ellipse fill="#9da4af" cx="125" cy="94.7" rx="4.3" ry="2.8"/><ellipse fill="#9da4af" cx="136.3" cy="92.8" rx="3.5" ry="3.2"/>
+      <ellipse fill="#9da4af" cx="157" cy="80.5" rx="3.5" ry="2.9"/><ellipse fill="#9da4af" cx="163" cy="85" rx="3.5" ry="2.5"/>
+      <ellipse fill="#9da4af" cx="172" cy="84.5" rx="3.4" ry="2.9"/><ellipse fill="#9da4af" cx="180" cy="77.8" rx="3.1" ry="3.3"/>
+    </g>
+  </g>
+  <g id="face-scarf">
+    <ellipse cx="91" cy="56" rx="72" ry="12" fill="url(#contact)" opacity="0.9"/>
+    <ellipse cx="136" cy="79" rx="24" ry="24" fill="url(#contact)" opacity="0.65"/>
+    <!-- The two ends sit underneath a knitted loop, then overlap on the right. -->
+    <path fill="url(#knit-tail)" d="M118 42 C129 39 141 42 146 49 C146 61 151 76 156 88 C150 92 142 95 132 95 C130 86 125 78 120 70 C116 84 105 92 94 96 Q91 85 87 80 C98 74 105 66 109 56 C111 50 113 45 118 42Z"/>
+    <path fill="url(#cuff)" d="M87 80 Q98 76 106 69 L111 78 Q106 90 94 96 Q91 90 87 80Z"/>
+    <path fill="url(#knit)" d="M19 17 C32 21 49 29 71 31 C104 35 138 32 163 18 C168 15 172 17 173 21 C174 25 179 36 175 42 C168 52 147 59 123 62 C88 67 56 63 29 51 C18 46 13 41 14 35 C13 30 13 19 19 17Z"/>
+    <path fill="url(#sheen)" d="M17 25 C40 36 66 40 89 40 C123 40 148 35 169 23 C167 29 150 40 130 45 C92 55 48 52 24 38 C18 35 16 31 17 25Z"/>
+    <path fill="url(#fold)" d="M15 34 C25 45 58 55 91 55 C121 55 155 48 174 35 C176 40 173 45 169 48 C156 55 139 60 124 62 C89 67 56 63 29 51 C19 46 14 42 15 34Z" opacity="0.64"/>
+    <!-- Each narrow knitted rib curves with the fold of the scarf. -->
+    <path fill="none" stroke="#7e1218" stroke-width="1.1" stroke-linecap="round" opacity="0.29"
+          d="M21 19 Q18 31 20 42 M27 21 Q23 34 25 46 M33 23 Q29 36 32 49 M40 26 Q36 42 40 52 M47 28 Q43 43 47 55 M54 30 Q50 45 54 57 M62 32 Q58 46 62 59 M69 33 Q66 47 69 60 M77 34 Q74 48 77 61 M85 35 Q82 49 85 62 M93 35 Q91 50 94 63 M101 35 Q99 49 102 63 M110 35 Q108 49 111 63 M119 34 Q117 49 121 62 M128 33 Q126 49 130 60 M137 31 Q136 46 141 58 M145 29 Q146 43 150 55 M152 26 Q154 40 159 52 M159 23 Q161 37 166 47 M166 19 Q168 34 172 41"/>
+    <path fill="none" stroke="#ff7862" stroke-width="1.05" stroke-linecap="round" opacity="0.31"
+          d="M23 23 Q20 32 23 39 M29 25 Q27 35 28 43 M35 27 Q33 37 35 46 M42 29 Q40 40 43 49 M49 31 Q47 42 49 52 M56 33 Q54 44 56 54 M64 35 Q61 44 64 56 M71 36 Q70 46 72 57 M79 37 Q78 47 80 58 M87 38 Q86 47 88 59 M95 38 Q94 49 96 59 M103 38 Q102 49 105 60 M112 38 Q111 48 114 59 M121 37 Q121 47 124 59 M130 36 Q130 45 133 57 M139 34 Q139 44 143 54 M147 32 Q148 41 151 51 M155 29 Q155 38 160 47 M162 26 Q164 35 168 44"/>
+    <path fill="url(#contact)" d="M111 46 C122 42 138 44 145 53 Q152 60 156 71 C144 70 131 71 116 76 C116 67 107 56 111 46Z"/>
+    <path fill="url(#knit-tail)" d="M123 44 C134 43 140 46 144 52 C145 61 149 74 155 86 C147 91 138 93 128 93 C126 82 118 70 115 60 C111 53 116 46 123 44Z"/>
+    <path fill="url(#sheen)" d="M118 52 Q123 46 130 48 C131 62 141 72 142 83 Q137 86 130 87 C129 76 120 62 118 52Z"/>
+    <path fill="none" stroke="#850f15" stroke-width="1.1" stroke-linecap="round" opacity="0.29"
+          d="M120 51 Q121 61 126 69 Q131 78 133 87 M126 47 Q128 61 134 71 Q138 78 140 86 M132 47 Q134 60 139 70 Q144 78 146 85 M138 50 Q140 63 144 72 Q147 77 150 84"/>
+    <path fill="none" stroke="#f7705a" stroke-width="1" stroke-linecap="round" opacity="0.28"
+          d="M122 51 Q124 63 128 69 Q132 77 134 85 M128 49 Q130 61 135 69 Q139 77 141 83 M134 49 Q136 60 141 69 Q145 77 147 82"/>
+    <path fill="url(#cuff)" d="M125 83 C134 84 143 81 151 77 Q154 82 157 89 C149 94 139 97 128 96 Q126 91 125 83Z"/>
+    <path fill="none" stroke="#b5b6bc" stroke-width="0.85" stroke-linecap="round" opacity="0.45"
+          d="M129 86 L132 94 M134 86 L137 94 M139 85 L142 93 M144 83 L148 91 M148 82 L152 89"/>
+  </g>
+</svg>

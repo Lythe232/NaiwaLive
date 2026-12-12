@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 112">
+  <defs>
+    <radialGradient id="blue" cx=".28" cy=".22" r=".86">
+      <stop offset="0" stop-color="#708be7"/>
+      <stop offset=".34" stop-color="#4d6ad1"/>
+      <stop offset=".67" stop-color="#38499e"/>
+      <stop offset="1" stop-color="#222e69"/>
+    </radialGradient>
+    <linearGradient id="fold" x1=".9" y1="0" x2=".32" y2=".93">
+      <stop offset="0" stop-color="#22234e" stop-opacity="0"/>
+      <stop offset=".64" stop-color="#171e56" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#221d49" stop-opacity=".22"/>
+    </linearGradient>
+    <linearGradient id="fleece" x1=".17" y1=".03" x2=".66" y2="1">
+      <stop offset="0" stop-color="#fffdfb"/>
+      <stop offset=".5" stop-color="#f5f2ed"/>
+      <stop offset="1" stop-color="#cac6d2"/>
+    </linearGradient>
+    <radialGradient id="pom" cx=".30" cy=".24" r=".79">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".50" stop-color="#faf6ed"/>
+      <stop offset="1" stop-color="#c7c3d1"/>
+    </radialGradient>
+    <linearGradient id="gold" x1=".16" y1="0" x2=".87" y2="1">
+      <stop offset="0" stop-color="#fff0a4"/>
+      <stop offset=".58" stop-color="#f7cf6a"/>
+      <stop offset="1" stop-color="#d8a049"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#blue)" d="M22 81 C25 63 36 42 52 27 C66 13 86 8 108 11 C135 14 153 27 161 46 C166 57 173 74 172 86 C167 89 156 90 150 86 C146 76 144 68 135 58 Q139 69 137 84 C109 90 50 90 22 81Z"/>
+  <path fill="url(#fold)" d="M112 21 C142 24 151 40 158 59 C163 72 169 77 171 85 Q161 92 151 85 C146 76 145 67 135 58 Q141 71 137 84 C118 86 107 87 97 86 C115 70 126 60 117 47 C108 37 105 31 112 21Z"/>
+  <path fill="url(#gold)" d="M110 26 C97 28 91 38 94 49 C97 59 107 64 116 60 Q124 57 127 51 C116 55 108 49 105 40 Q103 33 110 26Z"/>
+  <path fill="url(#gold)" d="M70 31 L72.4 37.2 L79 37.5 L73.8 41.7 L75.5 48 L70 44 L64.3 48 L66.1 41.6 L61 37.5 L67.5 37.2Z
+                              M126 34 L127.7 38.3 L132 38.5 L128.7 41.2 L129.8 45.4 L126 43 L122.3 45.4 L123.2 41.2 L120 38.5 L124.3 38.3Z
+                              M145 51 L146.5 55.4 L151.3 55.9 L147.7 58.7 L148.8 63.6 L145 60.8 L141.1 63.6 L142.1 59 L138.5 55.9 L143.1 55.4Z
+                              M156 70 L157.5 73.5 L161 73.8 L158.2 76.1 L159 79.8 L156 77.8 L152.6 79.8 L153.6 76.1 L151 73.8 L154.4 73.5Z
+                              M44 60 L45.4 63.4 L49 63.7 L46.1 66 L47 69.7 L44 67.8 L40.7 69.7 L41.8 66 L39 63.7 L42.6 63.4Z"/>
+  <circle cx="81" cy="50" r="1.65" fill="#fae1a0" opacity=".6"/>
+  <circle cx="89" cy="22" r="1.5" fill="#fae1a0" opacity=".65"/>
+  <circle cx="114" cy="68" r="1.65" fill="#fae1a0" opacity=".55"/>
+  <path fill="url(#fleece)" d="M19 87 C20 79 25 77 33 75 C48 68 66 66 84 67 Q111 67 131 76 C140 79 144 87 142 97 C141 108 136 111 127 106 C101 90 58 89 33 106 C22 113 16 99 19 87Z"/>
+  <path fill="#ffffff" opacity=".34" d="M24 86 C43 73 68 69 104 73 C75 73 50 78 32 88 Q23 93 24 86Z"/>
+  <path fill="url(#pom)" d="M157 77 Q159 73 163 74 Q166 71 170 73 Q175 72 179 76 Q183 77 184 82 Q187 85 185 89 Q186 94 181 97 Q180 101 175 101 Q172 105 168 103 Q163 105 159 101 Q154 101 153 97 Q149 95 150 90 Q147 86 151 82 Q151 79 157 77Z"/>
+</svg>
