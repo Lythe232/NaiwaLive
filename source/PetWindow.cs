@@ -30,6 +30,9 @@ namespace NaiwaDesktop
         private readonly ControlImage picture = new ControlImage();
         private readonly ContextMenu petMenu = PetMenu.Create();
         private readonly DispatcherTimer menuWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+        private readonly DispatcherTimer frameWatch = new DispatcherTimer(DispatcherPriority.Input)
+            { Interval = TimeSpan.FromMilliseconds(20) };
+        private double nextInputCheck;
         private readonly DispatcherTimer menuHover = new DispatcherTimer(DispatcherPriority.Input);
         private MenuItem pendingRow;
         private D.Point hoverStart;
@@ -106,6 +109,7 @@ namespace NaiwaDesktop
                     SampleDrag(samplePointer());
             };
             SetupMenus();
+            frameWatch.Tick += CheckBackgroundFrames;
 
             notificationImage = D.Icon.ExtractAssociatedIcon(Process.GetCurrentProcess().MainModule.FileName);
             notification = new Tray.NotifyIcon { Icon = notificationImage, Text = DesktopApp.ProductName + " · 单击显示，右键设置，双击回到右下角" };
@@ -191,6 +195,8 @@ namespace NaiwaDesktop
                 menuEscapeDown = KeyboardInput.IsDown(0x1b);
                 ConfigureInputSubscriptions();
                 menuWatch.Start();
+                CheckMenuOrder();
+                QueueMenuOrderCheck();
             };
             petMenu.Closed += delegate
             {
@@ -206,6 +212,8 @@ namespace NaiwaDesktop
                 DismissMenu();
             };
             menuWatch.Tick += WatchMenu;
+            petMenu.AddHandler(MenuItem.SubmenuOpenedEvent, new RoutedEventHandler(
+                delegate { QueueMenuOrderCheck(); }), true);
         }
 
         private void DismissMenu()
@@ -280,6 +288,7 @@ namespace NaiwaDesktop
         {
             if (!petMenu.IsOpen) { StopMenuWatch(); return; }
             if (DismissForForeground(GetForegroundWindow(), clock.Elapsed.TotalSeconds)) return;
+            CheckMenuOrder();
 
             // A menu opened without activation can miss WPF keyboard or mouse capture.
             bool escape = KeyboardInput.IsDown(0x1b);
@@ -958,7 +967,31 @@ namespace NaiwaDesktop
             var frameTime = ((RenderingEventArgs)args).RenderingTime;
             if (compositionTime == frameTime) return;
             compositionTime = frameTime;
+            AdvanceFrame(clock.Elapsed.TotalSeconds);
+        }
+
+        private void CheckBackgroundFrames(object sender, EventArgs args)
+        {
+            if (!rendering || disposing || paused || !IsVisible) return;
             double now = clock.Elapsed.TotalSeconds;
+            if (now >= nextInputCheck)
+            {
+                nextInputCheck = now + 1;
+                // Registration is process-wide and may change independently
+                // of our cached flags. Only repair a missing subscription.
+                if (rawKeyboardOn && !KeyboardInput.HasKeyboardSink(source.Handle))
+                    rawKeyboardOn = false;
+                if (!rawKeyboardOn || !rawMouseOn) ConfigureInputSubscriptions();
+            }
+            // WPF may suspend composition after the shell takes focus. Keep
+            // the existing animation and key-state fallback alive without
+            // activating this window or stealing focus from Explorer.
+            if (now - lastFrame >= .030) AdvanceFrame(now);
+        }
+
+        private void AdvanceFrame(double now)
+        {
+            if (!rendering || paused || disposing || !IsVisible) return;
             // High-refresh displays can otherwise spend nearly every UI tick
             // drawing the pet behind the menu. Leave time for input and popups.
             if (petMenu.IsOpen && !downAt.HasValue && !redrawRequested && !framePending &&
@@ -1088,6 +1121,7 @@ namespace NaiwaDesktop
 
         private IntPtr ReceiveNative(IntPtr window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            if (message == 0x001c) nextInputCheck = 0; // WM_ACTIVATEAPP
             if (message == 0x0021) // WM_MOUSEACTIVATE
             {
                 handled = true;
@@ -1160,6 +1194,7 @@ namespace NaiwaDesktop
         {
             if (KeyboardInput.IsNativePasswordField()) { animation.ClearInput(); return; }
             if (!animation.Press(scan, now)) return;
+            redrawRequested = true;
             laughSound.Stop();
             if (diagnostics != null) keyEvents++;
         }
@@ -1176,8 +1211,14 @@ namespace NaiwaDesktop
                     compositionTime = null;
                     lastFrame = clock.Elapsed.TotalSeconds;
                     CompositionTarget.Rendering += OnCompositionFrame;
+                    nextInputCheck = 0;
+                    frameWatch.Start();
                 }
-                else CompositionTarget.Rendering -= OnCompositionFrame;
+                else
+                {
+                    frameWatch.Stop();
+                    CompositionTarget.Rendering -= OnCompositionFrame;
+                }
             }
             if (keyboardOn != presentation) keyboardCompatibility.Reset(presentation);
             keyboardOn = presentation;

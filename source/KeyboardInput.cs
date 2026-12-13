@@ -49,6 +49,26 @@ namespace NaiwaDesktop
         private static extern bool RegisterRawInputDevices(RawInputDevice[] devices, uint count, uint size);
 
         [DllImport("user32.dll", SetLastError = true)]
+        private static extern uint GetRegisteredRawInputDevices([Out] RawInputDevice[] devices, ref uint count, uint size);
+
+        internal static bool HasKeyboardSink(IntPtr window)
+        {
+            uint size = (uint)Marshal.SizeOf(typeof(RawInputDevice));
+            uint count = 0;
+            // Only inspect this process's registrations. On a query error,
+            // leave them alone and retry at the next check.
+            if (GetRegisteredRawInputDevices(null, ref count, size) == uint.MaxValue) return true;
+            if (count == 0) return false;
+            var devices = new RawInputDevice[count];
+            uint found = GetRegisteredRawInputDevices(devices, ref count, size);
+            if (found == uint.MaxValue) return true;
+            for (int i = 0; i < found; i++)
+                if (devices[i].UsagePage == 1 && devices[i].Usage == KeyboardUsage &&
+                    (devices[i].Flags & 0x100) != 0 && devices[i].Window == window) return true;
+            return false;
+        }
+
+        [DllImport("user32.dll", SetLastError = true)]
         private static extern unsafe uint GetRawInputData(IntPtr packet, uint command, byte* data, ref uint size, uint headerSize);
 
         [DllImport("user32.dll", EntryPoint = "MapVirtualKeyW")]

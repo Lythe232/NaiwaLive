@@ -721,6 +721,18 @@ namespace NaiwaDesktop
             return Project(key.Column + key.Width / 2, (key.Row + key.Height / 2) / 6);
         }
 
+        internal bool ShowsKeyReach(int scan, double now)
+        {
+            DeskKey key = keys[scan];
+            if (key.LitUntil <= now) return false;
+            PointF target = KeyCenter(key);
+            bool onLeft = target.X < KeyboardCase.Left + KeyboardCase.Width / 2;
+            PointF rest = onLeft ? LeftRest : RightRest;
+            PointF current = onLeft ? left : right;
+            return (onLeft ? leftKey : rightKey) == key &&
+                Distance(current, target) < Distance(rest, target);
+        }
+
         internal void VerifyNumberPad()
         {
             int[] scans = { 0x45, 0xe035, 0x37, 0x4a, 0x47, 0x48, 0x49, 0x4e, 0x4b, 0x4c,

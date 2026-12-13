@@ -643,11 +643,64 @@ namespace NaiwaDesktop
                         "NaiGema animation presented {0:F1} frames/s over {1:F2}s\n",
                         (presentedFrames - firstFrame) / seconds, seconds));
                     animation.CancelLaugh();
-                    CheckPetMenu(output);
+                    CheckBackgroundTyping(output);
                 }
                 catch { Close(); throw; }
             };
             sample.Start();
+        }
+
+        private async void CheckBackgroundTyping(string output)
+        {
+            bool pinned = Topmost;
+            try
+            {
+                using (var host = new System.Windows.Forms.Form { ShowInTaskbar = false,
+                    StartPosition = System.Windows.Forms.FormStartPosition.Manual,
+                    Location = new D.Point(desktopOrigin.X + 12, desktopOrigin.Y + 12),
+                    ClientSize = new D.Size(130, 72), Text = "Desktop check" })
+                {
+                    var list = new System.Windows.Forms.ListView { Dock = System.Windows.Forms.DockStyle.Fill,
+                        View = System.Windows.Forms.View.LargeIcon };
+                    host.Controls.Add(list);
+                    var icon = list.Items.Add("Test");
+                    host.Show();
+                    foreach (bool pin in new[] { false, true })
+                    {
+                        if (Topmost != pin) TogglePin();
+                        host.Activate();
+                        list.Focus();
+                        icon.Selected = icon.Focused = true;
+                        await Task.Delay(80);
+                        Require(list.Focused && icon.Selected && !IsActive, "focus on another window's icon");
+                        Require(KeyboardInput.HasKeyboardSink(source.Handle), "background subscription present");
+                        // Simulate lost registration and a compositor that has
+                        // stopped giving a background window render callbacks.
+                        Require(KeyboardInput.Subscribe(source.Handle, KeyboardInput.KeyboardUsage, false)
+                            && !KeyboardInput.HasKeyboardSink(source.Handle), "test subscription interruption");
+                        nextInputCheck = 0;
+                        CompositionTarget.Rendering -= OnCompositionFrame;
+                        try
+                        {
+                            await Task.Delay(100);
+                            Require(KeyboardInput.HasKeyboardSink(source.Handle), "background keyboard restored");
+                            int frames = presentedFrames;
+                            int scan = pin ? 0x1e : 0x26;
+                            ApplyInput(new InputChange { Key = scan });
+                            await Task.Delay(95);
+                            Require(animation.ShowsKeyReach(scan, clock.Elapsed.TotalSeconds),
+                                "key is lit and hand has moved toward it");
+                            Require(presentedFrames > frames && list.Focused && icon.Selected && !IsActive,
+                                "background typing presents a frame without taking focus");
+                        }
+                        finally { if (rendering) CompositionTarget.Rendering += OnCompositionFrame; }
+                        File.AppendAllText(output, "Icon focus, registration recovery, key light and hand motion OK, pinned=" + pin + "\n");
+                    }
+                }
+                if (Topmost != pinned) TogglePin();
+                CheckPetMenu(output);
+            }
+            catch { Close(); throw; }
         }
 
         private void CheckPetMenu(string output)
@@ -668,6 +721,22 @@ namespace NaiwaDesktop
                 try
                 {
                     Require(menu.IsOpen && PresentationSource.FromVisual(menu) != null, "full pet menu opened");
+                    IntPtr top = ((HwndSource)PresentationSource.FromVisual(menu)).Handle;
+                    bool pinned = Topmost;
+                    foreach (bool pin in new[] { true, false })
+                    {
+                        if (Topmost != pin) TogglePin();
+                        // Force an inverted order, as when the pet is raised
+                        // just after WPF has opened the popup.
+                        BringAbovePeers(top, new IntPtr(-2), 0, 0, 0, 0, 0x0213);
+                        if (pin) BringAbovePeers(source.Handle, new IntPtr(-1), 0, 0, 0, 0, 0x0213);
+                        CheckMenuOrder();
+                        Require(WindowAbove(top, source.Handle) && ((ReadStyles(source.Handle, -20) & 8) != 0) == pin,
+                            "popup order follows the pet without changing pin");
+                    }
+                    if (Topmost != pinned) TogglePin();
+                    CheckMenuOrder();
+                    File.AppendAllText(output, "Root menu z-order recovery pinned and unpinned OK\n");
                     await CheckMenuSweep(output);
                     sizes.IsSubmenuOpen = true;
                     var sizeReady = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
@@ -942,6 +1011,13 @@ namespace NaiwaDesktop
                     }
                     IntPtr previous = menuForeground;
                     IntPtr child = ((HwndSource)PresentationSource.FromVisual(popup.Child)).Handle;
+                    IntPtr root = ((HwndSource)PresentationSource.FromVisual(petMenu)).Handle;
+                    IntPtr middle = ((HwndSource)PresentationSource.FromVisual(pieces)).Handle;
+                    BringAbovePeers(root, new IntPtr(-1), 0, 0, 0, 0, 0x0213);
+                    CheckMenuOrder();
+                    Require(WindowAbove(root, source.Handle) && WindowAbove(middle, root) && WindowAbove(child, middle),
+                        "pet, main menu, wardrobe and pieces z-order");
+                    File.AppendAllText(output, "Nested menu z-order recovery OK\n");
                     menuForeground = GetDesktopWindow();
                     Require(!DismissForForeground(child, 0) && !DismissForForeground(IntPtr.Zero, .04) &&
                         !DismissForForeground(GetDesktopWindow(), .08) && !DismissForForeground(GetDesktopWindow(), .50) && petMenu.IsOpen && pieces.IsSubmenuOpen,
@@ -1036,7 +1112,5 @@ namespace NaiwaDesktop
         [DllImport("user32.dll")]
         private static extern IntPtr GetDesktopWindow();
 
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
-        private static extern int ReadStyles(IntPtr window, int index);
     }
 }
